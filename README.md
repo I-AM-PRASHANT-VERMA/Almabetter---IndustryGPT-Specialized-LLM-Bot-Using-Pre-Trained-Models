@@ -70,7 +70,7 @@ The full base Qwen model is downloaded from Hugging Face when a Colab session st
 
 The saved training output records 621 training steps over one epoch with a training loss of approximately `0.5601`. A separate 100-row subset is supplied to the trainer for periodic evaluation.
 
-The notebook also generates base-model and fine-tuned answers for 54 common customer-support questions. This is a qualitative comparison covering damaged products, refunds, delivery, payments, account access, cancellation, returns, exchanges, invoices, complaints, and subscriptions. The answers and run settings can be saved as CSV and JSON files in Google Drive.
+The notebook also generates base-model and fine-tuned answers for 54 common customer-support questions. This is a qualitative comparison covering damaged products, refunds, delivery, payments, account access, cancellation, returns, exchanges, invoices, complaints, and subscriptions. The completed answers and run settings are saved as CSV and JSON files in Google Drive.
 
 ## ⚠️ Limitations
 
@@ -94,4 +94,4 @@ The notebook also generates base-model and fine-tuned answers for 54 common cust
 
 ## ▶️ Runtime Status
 
-The LoRA adapter is saved in Google Drive and has been loaded successfully in a later Colab session. The notebook generated a customer-support response from the saved adapter and launched the chatbot without repeating training. Exact working library versions are listed in Code Cell 01 for future sessions.
+The LoRA adapter is saved in Google Drive and has been loaded successfully in a later Colab session. The notebook generated a customer-support response, completed the 54-question base-versus-fine-tuned comparison, saved the evaluation files, and launched the chatbot without repeating training. Exact working library versions are listed in Code Cell 01 for future sessions.
