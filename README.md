@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/industrygpt-chatbot-banner.webp" alt="Retail customer using a chatbot" width="720" />
+<img src="assets/industrygpt-chatbot-banner.webp" alt="Retail customer using a support chatbot" width="720" />
 
 # 🛒 IndustryGPT: Retail E-commerce Customer Support Bot
 
@@ -8,61 +8,99 @@
 
 </div>
 
-## Overview
+## 📌 Project Overview
 
-IndustryGPT is a customer-support chatbot for common retail and e-commerce questions. It is designed for situations such as damaged items, refunds, late deliveries, failed payments, returns, exchanges, invoices, account access, and complaints.
+IndustryGPT is a retail and e-commerce customer-support chatbot built for questions about orders, delivery, payments, refunds, returns, exchanges, invoices, accounts, and complaints. The project fine-tunes `Qwen/Qwen2.5-3B-Instruct` with QLoRA so that only a small adapter is trained and stored, while the original base model remains unchanged.
 
-The project uses `Qwen/Qwen2.5-3B-Instruct` as the base model. It is fine-tuned with QLoRA in 4-bit mode using cleaned customer-support conversations from the Bitext dataset. The purpose is not to replace a real order-management system. The chatbot gives practical guidance while avoiding made-up order updates, phone numbers, websites, payment details, and account credentials.
+The bot is designed to give useful support guidance without pretending that it can access private order records or live store systems. Product availability, prices, store locations, and other queries that need a current catalogue or business database are outside the present scope.
 
-## Notebook
+## 📓 Notebook
 
-Open the notebook in Google Colab:
+[Open the project notebook](Retail%20E-commerce_Qwen25_3B_QLoRA_Customer_Support_Bot.ipynb)
 
-[Retail E-commerce_Qwen25_3B_QLoRA_Customer_Support_Bot.ipynb](Retail%20E-commerce_Qwen25_3B_QLoRA_Customer_Support_Bot.ipynb)
-
-## Project Workflow
-
-| Step | Work completed |
-| --- | --- |
-| Dataset review | Loaded the Bitext customer-support dataset and reviewed its columns, categories, intents, and missing values. |
-| Data cleaning | Removed profanity, unsafe sensitive patterns, placeholder-heavy text, broken responses, and unsuitable answer lengths. |
-| Model adaptation | Loaded Qwen2.5 3B in 4-bit mode and trained LoRA adapters with QLoRA. |
-| Model persistence | Saved the adapter, tokenizer files, checkpoints, and settings in Google Drive. |
-| Evaluation | Included a base-model and fine-tuned-model comparison on customer-support questions. |
-| Demo | Added a Gradio interface for live chatbot testing. |
-
-## Model and Data
+## 🧠 Model and Dataset
 
 | Item | Details |
 | --- | --- |
 | Industry | Retail and E-commerce |
+| Task | Customer-support response generation |
 | Base model | `Qwen/Qwen2.5-3B-Instruct` |
-| Fine-tuning method | QLoRA 4-bit |
-| Dataset | `bitext/Bitext-customer-support-llm-chatbot-training-dataset` |
-| Training environment | Google Colab with GPU |
-| Interface | Gradio |
+| Fine-tuning | QLoRA with 4-bit quantization |
+| Dataset | `bitext/Bitext-retail-ecommerce-llm-chatbot-training-dataset` |
+| Dataset licence | CDLA-Sharing-1.0 |
+| Training environment | Google Colab GPU |
+| Demo interface | Gradio |
 
-## Using the Saved Model
+The source dataset contains 44,884 retail e-commerce conversations across 46 intents. The notebook removes seven intents that require live catalogue or store information, then filters unsafe, duplicated, broken, placeholder-heavy, and unsuitable responses.
 
-The first full notebook run trains the LoRA adapter and saves it in Google Drive. After that, training does not need to be repeated for a normal demo.
+## 🔧 Method
 
-For a later session, run the installation, Drive mounting, configuration, saved-adapter loading, and Gradio cells. The base Qwen model is downloaded again when a new Colab runtime starts, while the fine-tuned adapter is loaded from Drive.
+1. Load and inspect the retail e-commerce dataset.
+2. Clean the questions and responses and record why rows are removed.
+3. Deduplicate normalized questions and answers before splitting.
+4. Create deterministic train, validation, and untouched test sets.
+5. Reject exact and high-similarity questions across split boundaries.
+6. Fine-tune Qwen with prompt-completion data and assistant-response-only loss.
+7. Select the saved checkpoint using validation loss.
+8. Compare the base and fine-tuned models on held-out test questions.
+9. Save the adapter, tokenizer, settings, split manifest, metrics, and answers in Google Drive.
+10. Load the saved adapter and launch the Gradio chatbot.
 
-## Scope and Limitations
+## ✅ Data Audit
 
-This is a project chatbot, not a live store support system. It does not connect to order databases, courier services, payment gateways, refund records, or customer accounts. It should therefore guide the user through a likely support process instead of claiming an exact order or payment status.
+The current data-only audit produced:
 
-## Repository Contents
+| Check | Result |
+| --- | ---: |
+| Raw rows | 44,884 |
+| Clean support rows | 10,886 |
+| Supported intents | 39 |
+| Training rows | 2,500 |
+| Validation rows | 195 |
+| Test rows | 195 |
+| Exact question overlap | 0 |
+| Exact answer overlap | 0 |
+| Highest cross-split similarity | 0.7955 |
+| Rejection threshold | 0.80 |
+
+The notebook repeats these checks during execution and stops if the conditions are not met.
+
+## 💾 Saved Model Workflow
+
+The full training path is required only when a matching reviewed adapter is not already available. Checkpoints and the LoRA adapter are saved to Google Drive. A later Colab session downloads the public base Qwen model, loads the saved adapter from Drive, and runs inference without repeating fine-tuning.
+
+The notebook also stores a run signature and split hashes. This prevents an adapter trained with different settings or data splits from being silently reused.
+
+## 📊 Evaluation
+
+Validation loss is used during training for checkpoint selection. The held-out test set is not passed to the trainer. After training, the notebook compares base and fine-tuned responses on 54 test questions and records:
+
+- ROUGE-L against the cleaned reference response
+- copied-question rate
+- unsafe or invented contact-detail rate
+- broken-text rate
+- empty-answer rate
+
+The comparison CSV and JSON summary are created only after the evaluation cells run successfully.
+
+## ⚠️ Limitations
+
+- The dataset is synthetic and cannot represent every real customer conversation.
+- The bot has no access to orders, couriers, payment gateways, refunds, or customer accounts.
+- It cannot confirm live status, prices, stock, policies, or delivery estimates.
+- ROUGE-L measures text overlap and does not fully measure factual usefulness.
+- A human should review difficult, sensitive, or account-specific cases.
+
+## 📁 Repository Contents
 
 ```text
 .
 ├── Retail E-commerce_Qwen25_3B_QLoRA_Customer_Support_Bot.ipynb
 ├── assets/
 │   └── industrygpt-chatbot-banner.webp
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
-## Live Demonstration
+## ▶️ Runtime Status
 
-The notebook includes a Gradio chatbot interface for the live project demonstration. The saved adapter is loaded from Google Drive before launching the interface.
+The notebook source and data methodology have been checked locally. A fresh Google Colab GPU run is still required after these methodology changes to create the reviewed adapter and updated evaluation files. Saved notebook output is not treated as proof of a new end-to-end run.
