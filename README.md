@@ -26,25 +26,24 @@ The bot is designed to give useful support guidance without pretending that it c
 | Task | Customer-support response generation |
 | Base model | `Qwen/Qwen2.5-3B-Instruct` |
 | Fine-tuning | QLoRA with 4-bit quantization |
-| Dataset | `bitext/Bitext-retail-ecommerce-llm-chatbot-training-dataset` |
-| Dataset licence | CDLA-Sharing-1.0 |
+| Dataset | `bitext/Bitext-customer-support-llm-chatbot-training-dataset` |
 | Training environment | Google Colab GPU |
 | Demo interface | Gradio |
 
-The source dataset contains 44,884 retail e-commerce conversations across 46 intents. The notebook removes seven intents that require live catalogue or store information, then filters unsafe, duplicated, broken, placeholder-heavy, and unsuitable responses.
+The source dataset contains 26,872 customer-support conversations across 11 categories and 27 intents. The notebook cleans unsafe, broken, overly long, overly short, and unsuitable responses before preparing the training data.
 
 ## 🔧 Method
 
-1. Load and inspect the retail e-commerce dataset.
+1. Load and inspect the Bitext customer-support dataset.
 2. Clean the questions and responses and record why rows are removed.
-3. Deduplicate normalized questions and answers before splitting.
-4. Create deterministic train, validation, and untouched test sets.
-5. Reject exact and high-similarity questions across split boundaries.
-6. Fine-tune Qwen with prompt-completion data and assistant-response-only loss.
-7. Select the saved checkpoint using validation loss.
-8. Compare the base and fine-tuned models on held-out test questions.
-9. Save the adapter, tokenizer, settings, split manifest, metrics, and answers in Google Drive.
-10. Load the saved adapter and launch the Gradio chatbot.
+3. Sample the training data across all 27 intents so that one intent does not dominate the run.
+4. Exclude exact training pairs before selecting the evaluation subset.
+5. Convert each question and response into Qwen's chat format.
+6. Load Qwen in 4-bit mode and attach trainable LoRA layers.
+7. Fine-tune for one epoch and save checkpoints directly to Google Drive.
+8. Save the final adapter and tokenizer separately from the base model.
+9. Compare base and fine-tuned answers on 54 common support questions.
+10. Reload the saved adapter and launch the Gradio chatbot.
 
 ## ✅ Data Audit
 
@@ -52,43 +51,35 @@ The current data-only audit produced:
 
 | Check | Result |
 | --- | ---: |
-| Raw rows | 44,884 |
-| Clean support rows | 10,886 |
-| Supported intents | 39 |
-| Training rows | 2,500 |
-| Validation rows | 195 |
-| Test rows | 195 |
-| Exact question overlap | 0 |
-| Exact answer overlap | 0 |
-| Highest cross-split similarity | 0.7955 |
-| Rejection threshold | 0.80 |
+| Raw rows | 26,872 |
+| Clean rows | 25,075 |
+| Removed rows | 1,797 |
+| Categories | 11 |
+| Intents | 27 |
+| Training rows | 2,484 |
+| Evaluation rows | 100 |
+| Epochs | 1 |
 
-The notebook repeats these checks during execution and stops if the conditions are not met.
+The cleaning summary and sample rows are saved in Google Drive for later review.
 
 ## 💾 Saved Model Workflow
 
-The full training path is required only when a matching reviewed adapter is not already available. Checkpoints and the LoRA adapter are saved to Google Drive. A later Colab session downloads the public base Qwen model, loads the saved adapter from Drive, and runs inference without repeating fine-tuning.
-
-The notebook also stores a run signature and split hashes. This prevents an adapter trained with different settings or data splits from being silently reused.
+The full base Qwen model is downloaded from Hugging Face when a Colab session starts. Only the trained LoRA adapter, tokenizer, settings, and checkpoints are stored in Google Drive. If the adapter files already exist, the notebook skips training and loads the saved adapter for inference.
 
 ## 📊 Evaluation
 
-Validation loss is used during training for checkpoint selection. The held-out test set is not passed to the trainer. After training, the notebook compares base and fine-tuned responses on 54 test questions and records:
+The saved training output records 621 training steps over one epoch with a training loss of approximately `0.5601`. A separate 100-row subset is supplied to the trainer for periodic evaluation.
 
-- ROUGE-L against the cleaned reference response
-- copied-question rate
-- unsafe or invented contact-detail rate
-- broken-text rate
-- empty-answer rate
-
-The comparison CSV and JSON summary are created only after the evaluation cells run successfully.
+The notebook also generates base-model and fine-tuned answers for 54 common customer-support questions. This is a qualitative comparison covering damaged products, refunds, delivery, payments, account access, cancellation, returns, exchanges, invoices, complaints, and subscriptions. The answers and run settings can be saved as CSV and JSON files in Google Drive.
 
 ## ⚠️ Limitations
 
 - The dataset is synthetic and cannot represent every real customer conversation.
+- Training uses a capped sample because of Colab GPU and runtime limits.
+- The evaluation subset excludes exact training pairs, but the notebook does not perform group-based or semantic-duplicate splitting.
+- The 54 demo questions provide a practical qualitative check, not a fully independent benchmark.
 - The bot has no access to orders, couriers, payment gateways, refunds, or customer accounts.
 - It cannot confirm live status, prices, stock, policies, or delivery estimates.
-- ROUGE-L measures text overlap and does not fully measure factual usefulness.
 - A human should review difficult, sensitive, or account-specific cases.
 
 ## 📁 Repository Contents
@@ -103,4 +94,4 @@ The comparison CSV and JSON summary are created only after the evaluation cells 
 
 ## ▶️ Runtime Status
 
-The notebook source and data methodology have been checked locally. A fresh Google Colab GPU run is still required after these methodology changes to create the reviewed adapter and updated evaluation files. Saved notebook output is not treated as proof of a new end-to-end run.
+The LoRA adapter is saved in Google Drive and has been loaded successfully in a later Colab session. The notebook generated a customer-support response from the saved adapter and launched the chatbot without repeating training. Exact working library versions are listed in Code Cell 01 for future sessions.
