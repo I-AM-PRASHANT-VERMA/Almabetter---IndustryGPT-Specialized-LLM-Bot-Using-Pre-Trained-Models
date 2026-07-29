@@ -95,3 +95,5 @@ The notebook also generates base-model and fine-tuned answers for 54 common cust
 ## ▶️ Runtime Status
 
 The LoRA adapter is saved in Google Drive and has been loaded successfully in a later Colab session. The notebook generated a customer-support response, completed the 54-question base-versus-fine-tuned comparison, saved the evaluation files, and launched the chatbot without repeating training. Exact working library versions are listed in Code Cell 01 for future sessions.
+
+For a fresh Colab runtime, run Code Cell 01 first. The cell now stops immediately if installation fails and verifies every required package version before reporting success. Restart the Colab session once, then run Code Cells 02, 03, 12, 13, and 16 to load the saved adapter and open the chatbot. Training is not repeated.
